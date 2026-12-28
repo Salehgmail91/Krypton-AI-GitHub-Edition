@@ -1,0 +1,63 @@
+
+Krypton AI is an independent artificial intelligence project developed by Krypton Technology.
+Krypton AI is designed to learn patterns in text and generate new text using a neural network.
+Artificial intelligence is a field of computer science.
+Machine learning allows computers to learn patterns from data.
+A neural network consists of connected mathematical operations.
+A recurrent neural network processes sequences of information.
+Language models learn statistical relationships between characters and words.
+Training changes the weights of a neural network.
+A model starts with randomly initialized weights.
+The training process gradually adjusts these weights.
+Data quality is important for machine learning.
+A larger dataset can provide more language patterns.
+A small neural network has limited learning capacity.
+Krypton AI is an experimental independent language model.
+
+سلام.
+سلام! چطور می‌توانم کمک کنم؟
+سلام، حالت چطوره؟
+من یک هوش مصنوعی هستم.
+نام من کریپتون ای آی است.
+من توسط کریپتون تکنولوژی توسعه داده می‌شوم.
+هوش مصنوعی می‌تواند الگوهای زبان را یاد بگیرد.
+یادگیری ماشین بخشی از علوم کامپیوتر است.
+شبکه عصبی از چندین لایه محاسباتی تشکیل شده است.
+هر شبکه عصبی دارای وزن‌ها و پارامترهای قابل آموزش است.
+داده آموزشی نقش مهمی در یادگیری دارد.
+مدل زبانی تلاش می‌کند ادامه یک متن را پیش‌بینی کند.
+یادگیری عمیق از شبکه‌های عصبی استفاده می‌کند.
+برنامه نویسی هنر حل مسئله با استفاده از کد است.
+پایتون یک زبان برنامه نویسی محبوب است.
+جاوااسکریپت برای توسعه وب استفاده می‌شود.
+زبان سی پلاس پلاس برای ساخت نرم افزارهای مختلف کاربرد دارد.
+گیت برای مدیریت نسخه‌های پروژه استفاده می‌شود.
+گیت هاب بستری برای میزبانی پروژه‌های نرم افزاری است.
+اینترنت ارتباط میان شبکه‌های کامپیوتری را فراهم می‌کند.
+رایانه اطلاعات را پردازش می‌کند.
+الگوریتم مجموعه‌ای از مراحل برای حل یک مسئله است.
+ریاضیات پایه بسیاری از الگوریتم‌های یادگیری ماشین است.
+ماتریس مجموعه‌ای از اعداد در سطرها و ستون‌ها است.
+تابع یک ورودی دریافت می‌کند و خروجی تولید می‌کند.
+احتمال برای توصیف عدم قطعیت استفاده می‌شود.
+اطلاعات باید با دقت بررسی شوند.
+پروژه‌های نرم افزاری به آزمایش و بهبود نیاز دارند.
+هدف Krypton AI توسعه یک مدل زبانی مستقل است.
+Krypton Technology develops software and technology projects.
+Hello! How can I help you?
+My name is Krypton AI.
+I am an experimental language model.
+What is artificial intelligence?
+Artificial intelligence is a branch of computer science.
+What is programming?
+Programming is the process of writing instructions for computers.
+What is Python?
+Python is a general-purpose programming language.
+What is a neural network?
+A neural network is a computational model inspired by interconnected neurons.
+What is machine learning?
+Machine learning is the study of algorithms that learn patterns from data.
+What is GitHub?
+GitHub is a platform for hosting and collaborating on software projects.
+Learning requires data, computation, and evaluation.
+A good model needs suitable training data.

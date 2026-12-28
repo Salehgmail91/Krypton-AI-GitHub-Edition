@@ -1,6 +1,5 @@
 
 import json
-import math
 import random
 from pathlib import Path
 
@@ -8,9 +7,9 @@ import torch
 import torch.nn as nn
 
 # ==========================================
-# Krypton AI - Training Engine 0.1
+# Krypton AI - Training Engine 0.2
 # Character-level Vanilla RNN
-# Training from random initialization
+# Random initialization - No pretrained model
 # ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -27,26 +26,24 @@ torch.manual_seed(42)
 
 device = torch.device("cpu")
 
-# ------------------------------------------
 # 1. Load dataset
-# ------------------------------------------
 
 if not DATASET_PATH.exists():
     raise FileNotFoundError("dataset.txt not found")
 
-text = DATASET_PATH.read_text(encoding="utf-8").strip()
+text = DATASET_PATH.read_text(
+    encoding="utf-8"
+).strip()
 
-if len(text) < 100:
+if len(text) < 200:
     raise ValueError(
-        "Dataset is too small. Add at least 100 characters "
-        "of training text to dataset.txt."
+        "Dataset is too small. Add more training text."
     )
 
-# ------------------------------------------
-# 2. Build character vocabulary
-# ------------------------------------------
+# 2. Build vocabulary
 
 vocab = sorted(set(text))
+
 char_to_index = {
     char: index
     for index, char in enumerate(vocab)
@@ -60,16 +57,13 @@ encoded = torch.tensor(
 
 vocab_size = len(vocab)
 
-print("Krypton AI Training")
-print("-------------------")
+print("Krypton AI Training Engine 0.2")
+print("--------------------------------")
 print("Characters:", len(text))
 print("Vocabulary:", vocab_size)
 print("Hidden size:", HIDDEN_SIZE)
-print("Device:", device)
 
-# ------------------------------------------
-# 3. Define neural network
-# ------------------------------------------
+# 3. Define RNN
 
 class KryptonRNN(nn.Module):
 
@@ -94,6 +88,7 @@ class KryptonRNN(nn.Module):
         )
 
     def forward(self, inputs, hidden=None):
+
         embedded = self.embedding(inputs)
 
         result, hidden = self.rnn(
@@ -118,9 +113,7 @@ optimizer = torch.optim.Adam(
 
 loss_function = nn.CrossEntropyLoss()
 
-# ------------------------------------------
-# 4. Prepare training sequences
-# ------------------------------------------
+# 4. Prepare sequences
 
 usable_length = (
     (len(encoded) - 1) // SEQUENCE_LENGTH
@@ -139,9 +132,7 @@ targets = encoded[1:usable_length + 1].reshape(
     SEQUENCE_LENGTH
 )
 
-# ------------------------------------------
-# 5. Train from random weights
-# ------------------------------------------
+# 5. Training
 
 print("\nStarting training...\n")
 
@@ -186,9 +177,7 @@ for epoch in range(EPOCHS):
             f"- Loss: {average_loss:.4f}"
         )
 
-# ------------------------------------------
-# 6. Export weights for JavaScript
-# ------------------------------------------
+# 6. Export JavaScript-compatible weights
 
 model.eval()
 
@@ -197,22 +186,24 @@ with torch.no_grad():
     embedding = model.embedding.weight
     recurrent = model.rnn.weight_hh_l0
     input_weights = model.rnn.weight_ih_l0
+
     recurrent_bias = model.rnn.bias_hh_l0
     input_bias = model.rnn.bias_ih_l0
+
     output_weights = model.output.weight
     output_bias = model.output.bias
 
-    # PyTorch RNN uses:
-    # tanh(Wih*x + bih + Whh*h + bhh)
-    #
-    # JavaScript engine uses:
-    # tanh(Wx*x + Wh*h + bh)
+    # Wx layout: [vocab_size, hidden_size]
+    # Do NOT transpose this matrix.
 
-    wx = (
-        embedding @ input_weights.T
-    ).T
+    wx = embedding @ input_weights.T
 
-    bh = input_bias + recurrent_bias
+    # Wh layout expected by JavaScript:
+    # [hidden_size, hidden_size], transposed.
+
+    wh = recurrent.T
+
+    # Wy layout: [hidden_size, vocab_size]
 
     wy = output_weights.T
 
@@ -221,9 +212,12 @@ with torch.no_grad():
         "vocab": vocab,
         "hidden_size": HIDDEN_SIZE,
 
-        "Wx": wx.T.reshape(-1).tolist(),
-        "Wh": recurrent.T.reshape(-1).tolist(),
-        "bh": bh.tolist(),
+        "Wx": wx.reshape(-1).tolist(),
+        "Wh": wh.reshape(-1).tolist(),
+
+        "bh": (
+            input_bias + recurrent_bias
+        ).tolist(),
 
         "Wy": wy.reshape(-1).tolist(),
         "by": output_bias.tolist()
@@ -238,7 +232,7 @@ with torch.no_grad():
         encoding="utf-8"
     )
 
-print("\nTraining completed.")
-print("Model saved to:", MODEL_PATH)
-print("Vocabulary size:", vocab_size)
+print("\nTraining completed successfully.")
+print("Model:", MODEL_PATH)
+print("Vocabulary:", vocab_size)
 print("Hidden size:", HIDDEN_SIZE)

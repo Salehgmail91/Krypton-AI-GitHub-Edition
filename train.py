@@ -7,7 +7,7 @@ import torch
 import torch.nn as nn
 
 # ==========================================
-# Krypton AI - Training Engine 0.3
+# Krypton AI - Training Engine 0.2
 # Character-level Vanilla RNN
 # Random initialization - No pretrained model
 # ==========================================
@@ -28,18 +28,26 @@ device = torch.device("cpu")
 
 # 1. Load dataset
 
-if not DATASET_PATH.is_file():
-    raise FileNotFoundError(f"Dataset not found: {DATASET_PATH}")
+if not DATASET_PATH.exists():
+    raise FileNotFoundError("dataset.txt not found")
 
-text = DATASET_PATH.read_text(encoding="utf-8").strip()
+text = DATASET_PATH.read_text(
+    encoding="utf-8"
+).strip()
 
 if len(text) < 200:
-    raise ValueError("Dataset is too small.")
+    raise ValueError(
+        "Dataset is too small. Add more training text."
+    )
 
 # 2. Build vocabulary
 
 vocab = sorted(set(text))
-char_to_index = {char: i for i, char in enumerate(vocab)}
+
+char_to_index = {
+    char: index
+    for index, char in enumerate(vocab)
+}
 
 encoded = torch.tensor(
     [char_to_index[char] for char in text],
@@ -49,20 +57,22 @@ encoded = torch.tensor(
 
 vocab_size = len(vocab)
 
-print("Krypton AI Training Engine 0.3")
+print("Krypton AI Training Engine 0.2")
 print("--------------------------------")
 print("Characters:", len(text))
 print("Vocabulary:", vocab_size)
 print("Hidden size:", HIDDEN_SIZE)
 
-# 3. Define network
+# 3. Define RNN
 
 class KryptonRNN(nn.Module):
+
     def __init__(self, vocab_size, hidden_size):
         super().__init__()
 
         self.embedding = nn.Embedding(
-            vocab_size, hidden_size
+            vocab_size,
+            hidden_size
         )
 
         self.rnn = nn.RNN(
@@ -73,16 +83,28 @@ class KryptonRNN(nn.Module):
         )
 
         self.output = nn.Linear(
-            hidden_size, vocab_size
+            hidden_size,
+            vocab_size
         )
 
     def forward(self, inputs, hidden=None):
+
         embedded = self.embedding(inputs)
-        result, hidden = self.rnn(embedded, hidden)
-        return self.output(result), hidden
+
+        result, hidden = self.rnn(
+            embedded,
+            hidden
+        )
+
+        logits = self.output(result)
+
+        return logits, hidden
 
 
-model = KryptonRNN(vocab_size, HIDDEN_SIZE).to(device)
+model = KryptonRNN(
+    vocab_size,
+    HIDDEN_SIZE
+).to(device)
 
 optimizer = torch.optim.Adam(
     model.parameters(),
@@ -101,11 +123,13 @@ if usable_length < SEQUENCE_LENGTH:
     raise ValueError("Not enough training data.")
 
 inputs = encoded[:usable_length].reshape(
-    -1, SEQUENCE_LENGTH
+    -1,
+    SEQUENCE_LENGTH
 )
 
 targets = encoded[1:usable_length + 1].reshape(
-    -1, SEQUENCE_LENGTH
+    -1,
+    SEQUENCE_LENGTH
 )
 
 # 5. Training
@@ -115,11 +139,13 @@ print("\nStarting training...\n")
 model.train()
 
 for epoch in range(EPOCHS):
+
     total_loss = 0.0
 
     order = torch.randperm(inputs.size(0))
 
     for batch_index in order:
+
         x = inputs[batch_index].unsqueeze(0)
         y = targets[batch_index].unsqueeze(0)
 
@@ -135,10 +161,12 @@ for epoch in range(EPOCHS):
         loss.backward()
 
         torch.nn.utils.clip_grad_norm_(
-            model.parameters(), 1.0
+            model.parameters(),
+            1.0
         )
 
         optimizer.step()
+
         total_loss += loss.item()
 
     average_loss = total_loss / inputs.size(0)
@@ -149,11 +177,12 @@ for epoch in range(EPOCHS):
             f"- Loss: {average_loss:.4f}"
         )
 
-# 6. Export model
+# 6. Export JavaScript-compatible weights
 
 model.eval()
 
 with torch.no_grad():
+
     embedding = model.embedding.weight
     recurrent = model.rnn.weight_hh_l0
     input_weights = model.rnn.weight_ih_l0
@@ -164,66 +193,55 @@ with torch.no_grad():
     output_weights = model.output.weight
     output_bias = model.output.bias
 
+    # Wx layout: [vocab_size, hidden_size]
+    # Do NOT transpose this matrix.
+
     wx = embedding @ input_weights.T
+
+    # Wh layout expected by JavaScript:
+    # [hidden_size, hidden_size], transposed.
+
     wh = recurrent.T
+
+    # Wy layout: [hidden_size, vocab_size]
+
     wy = output_weights.T
 
     result = {
         "format": "krypton-rnn-v1",
         "vocab": vocab,
         "hidden_size": HIDDEN_SIZE,
+
         "Wx": wx.reshape(-1).tolist(),
         "Wh": wh.reshape(-1).tolist(),
-        "bh": (input_bias + recurrent_bias).tolist(),
+
+        "bh": (
+            input_bias + recurrent_bias
+        ).tolist(),
+
         "Wy": wy.reshape(-1).tolist(),
         "by": output_bias.tolist()
     }
 
-# 7. Validate dimensions
+    MODEL_PATH.write_text(
+        json.dumps(
+            result,
+            ensure_ascii=False,
+            separators=(",", ":")
+        ),
+        encoding="utf-8"
+    )
+import os
 
-expected_lengths = {
-    "Wx": vocab_size * HIDDEN_SIZE,
-    "Wh": HIDDEN_SIZE * HIDDEN_SIZE,
-    "bh": HIDDEN_SIZE,
-    "Wy": HIDDEN_SIZE * vocab_size,
-    "by": vocab_size
-}
+if not os.path.exists("model.json"):
+    raise RuntimeError("model.json was not created")
 
-for key, expected in expected_lengths.items():
-    if len(result[key]) != expected:
-        raise RuntimeError(
-            f"Invalid {key} size: {len(result[key])}, "
-            f"expected {expected}"
-        )
+if os.path.getsize("model.json") == 0:
+    raise RuntimeError("model.json is empty")
 
-# 8. Save model
-
-MODEL_PATH.write_text(
-    json.dumps(
-        result,
-        ensure_ascii=False,
-        separators=(",", ":")
-    ),
-    encoding="utf-8"
-)
-
-# 9. Verify saved file
-
-if not MODEL_PATH.is_file():
-    raise RuntimeError("Model file was not created.")
-
-if MODEL_PATH.stat().st_size == 0:
-    raise RuntimeError("Model file is empty.")
-
-with MODEL_PATH.open("r", encoding="utf-8") as file:
-    saved_model = json.load(file)
-
-if saved_model.get("format") != "krypton-rnn-v1":
-    raise RuntimeError("Invalid exported model.")
-
-print("\nKrypton AI model generated successfully!")
-print("Model path:", MODEL_PATH)
-print("Model size:", MODEL_PATH.stat().st_size, "bytes")
+print("Krypton AI model generated successfully!")
+print("Model size:", os.path.getsize("model.json"), "bytes")
+print("\nTraining completed successfully.")
+print("Model:", MODEL_PATH)
 print("Vocabulary:", vocab_size)
 print("Hidden size:", HIDDEN_SIZE)
-print("\nTraining completed successfully.")

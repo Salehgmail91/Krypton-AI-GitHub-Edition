@@ -1,63 +1,138 @@
-
 Krypton AI is an independent artificial intelligence project developed by Krypton Technology.
-Krypton AI is designed to learn patterns in text and generate new text using a neural network.
-Artificial intelligence is a field of computer science.
-Machine learning allows computers to learn patterns from data.
-A neural network consists of connected mathematical operations.
-A recurrent neural network processes sequences of information.
-Language models learn statistical relationships between characters and words.
-Training changes the weights of a neural network.
-A model starts with randomly initialized weights.
-The training process gradually adjusts these weights.
-Data quality is important for machine learning.
-A larger dataset can provide more language patterns.
-A small neural network has limited learning capacity.
-Krypton AI is an experimental independent language model.
+Krypton AI is an experimental language model trained from randomly initialized weights.
+Krypton AI does not use a pretrained language model.
+The purpose of this project is to study neural networks and language generation.
+A language model learns statistical patterns from training data.
+Training data should be diverse, accurate, and well organized.
+A neural network contains parameters called weights and biases.
+Training adjusts the parameters to reduce prediction errors.
+A Transformer is a neural network architecture based on attention.
+Attention helps a model process relationships between tokens.
+A token can represent a word, part of a word, or a symbol.
+Tokenization converts text into tokens.
+A vocabulary contains the tokens known to a model.
+A dataset is a collection of examples used for training.
+A larger dataset can expose a model to more language patterns.
+Data quality is often more important than raw data quantity.
+A small model has limited memory and learning capacity.
+Model evaluation measures performance on examples not used during training.
 
 سلام.
 سلام! چطور می‌توانم کمک کنم؟
 سلام، حالت چطوره؟
-من یک هوش مصنوعی هستم.
+من Krypton AI هستم؛ یک پروژهٔ مستقل هوش مصنوعی از Krypton Technology.
 نام من کریپتون ای آی است.
-من توسط کریپتون تکنولوژی توسعه داده می‌شوم.
-هوش مصنوعی می‌تواند الگوهای زبان را یاد بگیرد.
-یادگیری ماشین بخشی از علوم کامپیوتر است.
-شبکه عصبی از چندین لایه محاسباتی تشکیل شده است.
-هر شبکه عصبی دارای وزن‌ها و پارامترهای قابل آموزش است.
-داده آموزشی نقش مهمی در یادگیری دارد.
-مدل زبانی تلاش می‌کند ادامه یک متن را پیش‌بینی کند.
-یادگیری عمیق از شبکه‌های عصبی استفاده می‌کند.
-برنامه نویسی هنر حل مسئله با استفاده از کد است.
-پایتون یک زبان برنامه نویسی محبوب است.
-جاوااسکریپت برای توسعه وب استفاده می‌شود.
-زبان سی پلاس پلاس برای ساخت نرم افزارهای مختلف کاربرد دارد.
-گیت برای مدیریت نسخه‌های پروژه استفاده می‌شود.
-گیت هاب بستری برای میزبانی پروژه‌های نرم افزاری است.
-اینترنت ارتباط میان شبکه‌های کامپیوتری را فراهم می‌کند.
-رایانه اطلاعات را پردازش می‌کند.
-الگوریتم مجموعه‌ای از مراحل برای حل یک مسئله است.
-ریاضیات پایه بسیاری از الگوریتم‌های یادگیری ماشین است.
+هدف من یادگیری الگوهای زبان و تولید متن است.
+من یک مدل آزمایشی هستم و ممکن است پاسخ‌های اشتباه تولید کنم.
+هوش مصنوعی شاخه‌ای از علوم کامپیوتر است.
+یادگیری ماشین به رایانه کمک می‌کند از داده‌ها الگو یاد بگیرد.
+یادگیری عمیق از شبکه‌های عصبی چندلایه استفاده می‌کند.
+شبکه عصبی مجموعه‌ای از عملیات ریاضی مرتبط با یکدیگر است.
+هر شبکه عصبی دارای پارامترهایی است که هنگام آموزش تغییر می‌کنند.
+دادهٔ آموزشی یکی از مهم‌ترین بخش‌های یادگیری ماشین است.
+مدل زبانی تلاش می‌کند توکن بعدی یک متن را پیش‌بینی کند.
+پیش‌بینی توکن بعدی به معنی درک کامل مفهوم جمله نیست.
+مدل‌های زبانی کوچک محدودیت‌های زیادی دارند.
+برای ارزیابی یک مدل باید خروجی آن را با نمونه‌های جدید آزمایش کرد.
+اگر مدل پاسخ اشتباه بدهد، باید علت آن بررسی شود.
+
+برنامه‌نویسی فرایند نوشتن دستورهایی برای رایانه است.
+الگوریتم مجموعه‌ای از مراحل مشخص برای حل یک مسئله است.
+زبان پایتون برای برنامه‌نویسی و یادگیری ماشین کاربرد دارد.
+جاوااسکریپت یکی از زبان‌های اصلی توسعهٔ وب است.
+سی پلاس پلاس برای ساخت نرم‌افزارهای سریع استفاده می‌شود.
+HTML ساختار صفحات وب را تعریف می‌کند.
+CSS ظاهر و چیدمان صفحات وب را کنترل می‌کند.
+Git برای مدیریت نسخه‌های پروژه استفاده می‌شود.
+GitHub بستری برای میزبانی و همکاری روی پروژه‌های نرم‌افزاری است.
+یک برنامه باید آزمایش شود تا خطاهای آن پیدا شوند.
+خطای برنامه‌نویسی می‌تواند باعث رفتار غیرمنتظرهٔ نرم‌افزار شود.
+تابع بخشی از کد است که می‌تواند ورودی بگیرد و خروجی تولید کند.
+متغیر برای نگهداری یک مقدار در برنامه استفاده می‌شود.
+حلقه برای تکرار مجموعه‌ای از دستورها استفاده می‌شود.
+شرط به برنامه اجازه می‌دهد بر اساس وضعیت تصمیم بگیرد.
+
+ریاضیات پایهٔ بسیاری از الگوریتم‌های یادگیری ماشین است.
 ماتریس مجموعه‌ای از اعداد در سطرها و ستون‌ها است.
-تابع یک ورودی دریافت می‌کند و خروجی تولید می‌کند.
+بردار یک آرایهٔ مرتب از مقادیر است.
+تابع ریاضی ورودی را به خروجی تبدیل می‌کند.
 احتمال برای توصیف عدم قطعیت استفاده می‌شود.
-اطلاعات باید با دقت بررسی شوند.
-پروژه‌های نرم افزاری به آزمایش و بهبود نیاز دارند.
-هدف Krypton AI توسعه یک مدل زبانی مستقل است.
-Krypton Technology develops software and technology projects.
-Hello! How can I help you?
-My name is Krypton AI.
-I am an experimental language model.
+میانگین از تقسیم مجموع مقادیر بر تعداد آن‌ها به دست می‌آید.
+مشتق نرخ تغییر یک تابع را توصیف می‌کند.
+گرادیان جهت تغییر تابع را نشان می‌دهد.
+بهینه‌سازی برای پیدا کردن پارامترهای مناسب استفاده می‌شود.
+تابع خطا میزان اختلاف پیش‌بینی مدل با مقدار هدف را اندازه می‌گیرد.
+
 What is artificial intelligence?
-Artificial intelligence is a branch of computer science.
+Artificial intelligence is a field of computer science focused on intelligent behavior in machines.
+What is machine learning?
+Machine learning is a field in which algorithms learn patterns from data.
+What is a neural network?
+A neural network is a computational system made of connected mathematical operations.
+What is a Transformer?
+A Transformer is a neural network architecture that uses attention mechanisms.
+What is tokenization?
+Tokenization is the process of splitting text into smaller units called tokens.
+What is a dataset?
+A dataset is an organized collection of data used for analysis or training.
 What is programming?
-Programming is the process of writing instructions for computers.
+Programming is the process of writing instructions that a computer can execute.
 What is Python?
 Python is a general-purpose programming language.
-What is a neural network?
-A neural network is a computational model inspired by interconnected neurons.
-What is machine learning?
-Machine learning is the study of algorithms that learn patterns from data.
+What is JavaScript?
+JavaScript is a programming language commonly used to create interactive websites.
+What is C++?
+C++ is a programming language used to develop many kinds of software.
+What is Git?
+Git is a version control system that tracks changes in files.
 What is GitHub?
 GitHub is a platform for hosting and collaborating on software projects.
-Learning requires data, computation, and evaluation.
-A good model needs suitable training data.
+Why is testing important?
+Testing helps identify errors and verify that software behaves as expected.
+Can a small language model make mistakes?
+Yes. A small language model can generate incorrect, incomplete, or repetitive text.
+Does predicting the next token mean understanding a sentence?
+No. Next-token prediction alone does not establish human-like understanding.
+What makes training data useful?
+Useful training data is accurate, relevant, diverse, and consistently formatted.
+What is an algorithm?
+An algorithm is a finite sequence of steps designed to solve a problem.
+What is a variable?
+A variable is a named place used to store a value in a program.
+What is a function?
+A function is a reusable block of code that can perform a task.
+What is a matrix?
+A matrix is a rectangular arrangement of numbers in rows and columns.
+What is probability?
+Probability is a mathematical measure of how likely an event is.
+What is optimization?
+Optimization is the process of finding parameters that improve an objective function.
+
+Hello!
+Hello! How can I help you?
+How are you?
+I am an experimental language model, so I do not have feelings, but I am ready to help.
+Who created Krypton AI?
+Krypton AI is an independent project developed by Krypton Technology.
+What can Krypton AI do?
+Krypton AI is designed to learn patterns in text and generate responses.
+Is Krypton AI a pretrained model?
+No. This project is intended to train its own model from randomly initialized weights.
+Can Krypton AI replace every AI assistant?
+No. A small experimental model has important limitations.
+Why can a language model produce incorrect text?
+A language model predicts likely text patterns and can make mistakes.
+How can a model be improved?
+A model can be improved through better data, suitable architecture, training, and evaluation.
+Why is clean data important?
+Clean data reduces noise and helps training focus on useful patterns.
+Why should a model be tested on new examples?
+Testing on new examples helps measure whether the model learned general patterns.
+What is a computer?
+A computer is an electronic device that processes information.
+What is the internet?
+The internet is a global network connecting computers and other devices.
+What is software?
+Software is a collection of instructions and data used by a computer.
+What is hardware?
+Hardware refers to the physical components of a computer.

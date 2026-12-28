@@ -1,163 +1,240 @@
-
 import json
+import math
 import random
 from pathlib import Path
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
-# ==========================================
-# Krypton AI - Training Engine 0.2
-# Character-level Vanilla RNN
-# Random initialization - No pretrained model
-# ==========================================
+# Krypton AI 0.2.0
+# Small GPT-style Transformer trained from scratch.
 
 BASE_DIR = Path(__file__).resolve().parent
-DATASET_PATH = BASE_DIR / "dataset.txt"
+DATA_PATH = BASE_DIR / "dataset.txt"
 MODEL_PATH = BASE_DIR / "model.json"
 
-HIDDEN_SIZE = 64
-SEQUENCE_LENGTH = 64
-EPOCHS = 100
-LEARNING_RATE = 0.003
+SEED = 42
+BLOCK_SIZE = 128
+BATCH_SIZE = 32
+STEPS = 1500
+LEARNING_RATE = 0.0003
+D_MODEL = 64
+HEADS = 4
+LAYERS = 2
+DROPOUT = 0.1
 
-random.seed(42)
-torch.manual_seed(42)
+random.seed(SEED)
+torch.manual_seed(SEED)
 
 device = torch.device("cpu")
 
-# 1. Load dataset
 
-if not DATASET_PATH.exists():
-    raise FileNotFoundError("dataset.txt not found")
+class AttentionHead(nn.Module):
+    def __init__(self, head_size):
+        super().__init__()
+        self.key = nn.Linear(D_MODEL, head_size, bias=False)
+        self.query = nn.Linear(D_MODEL, head_size, bias=False)
+        self.value = nn.Linear(D_MODEL, head_size, bias=False)
+        self.register_buffer(
+            "mask",
+            torch.tril(torch.ones(BLOCK_SIZE, BLOCK_SIZE))
+        )
 
-text = DATASET_PATH.read_text(
-    encoding="utf-8"
-).strip()
+    def forward(self, x):
+        batch, length, channels = x.shape
 
-if len(text) < 200:
-    raise ValueError(
-        "Dataset is too small. Add more training text."
-    )
+        k = self.key(x)
+        q = self.query(x)
+        v = self.value(x)
 
-# 2. Build vocabulary
+        weights = q @ k.transpose(-2, -1)
+        weights = weights * (k.shape[-1] ** -0.5)
 
-vocab = sorted(set(text))
+        weights = weights.masked_fill(
+            self.mask[:length, :length] == 0,
+            float("-inf")
+        )
 
-char_to_index = {
-    char: index
-    for index, char in enumerate(vocab)
-}
+        weights = F.softmax(weights, dim=-1)
+        return weights @ v
 
-encoded = torch.tensor(
-    [char_to_index[char] for char in text],
-    dtype=torch.long,
-    device=device
-)
 
-vocab_size = len(vocab)
+class MultiHeadAttention(nn.Module):
+    def __init__(self):
+        super().__init__()
+        head_size = D_MODEL // HEADS
 
-print("Krypton AI Training Engine 0.2")
-print("--------------------------------")
-print("Characters:", len(text))
-print("Vocabulary:", vocab_size)
-print("Hidden size:", HIDDEN_SIZE)
+        self.heads = nn.ModuleList([
+            AttentionHead(head_size)
+            for _ in range(HEADS)
+        ])
 
-# 3. Define RNN
+        self.projection = nn.Linear(D_MODEL, D_MODEL)
+        self.dropout = nn.Dropout(DROPOUT)
 
-class KryptonRNN(nn.Module):
+    def forward(self, x):
+        result = torch.cat(
+            [head(x) for head in self.heads],
+            dim=-1
+        )
+        return self.dropout(self.projection(result))
 
-    def __init__(self, vocab_size, hidden_size):
+
+class FeedForward(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Linear(D_MODEL, D_MODEL * 4),
+            nn.GELU(),
+            nn.Linear(D_MODEL * 4, D_MODEL),
+            nn.Dropout(DROPOUT)
+        )
+
+    def forward(self, x):
+        return self.network(x)
+
+
+class TransformerBlock(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.attention = MultiHeadAttention()
+        self.feed_forward = FeedForward()
+        self.norm1 = nn.LayerNorm(D_MODEL)
+        self.norm2 = nn.LayerNorm(D_MODEL)
+
+    def forward(self, x):
+        x = x + self.attention(self.norm1(x))
+        x = x + self.feed_forward(self.norm2(x))
+        return x
+
+
+class KryptonTransformer(nn.Module):
+    def __init__(self):
         super().__init__()
 
-        self.embedding = nn.Embedding(
-            vocab_size,
-            hidden_size
+        self.token_embedding = nn.Embedding(256, D_MODEL)
+        self.position_embedding = nn.Embedding(BLOCK_SIZE, D_MODEL)
+
+        self.blocks = nn.Sequential(
+            *[TransformerBlock() for _ in range(LAYERS)]
         )
 
-        self.rnn = nn.RNN(
-            input_size=hidden_size,
-            hidden_size=hidden_size,
-            batch_first=True,
-            nonlinearity="tanh"
+        self.final_norm = nn.LayerNorm(D_MODEL)
+        self.output = nn.Linear(D_MODEL, 256)
+
+    def forward(self, tokens, targets=None):
+        batch, length = tokens.shape
+
+        positions = torch.arange(length, device=device)
+
+        x = (
+            self.token_embedding(tokens)
+            + self.position_embedding(positions)
         )
 
-        self.output = nn.Linear(
-            hidden_size,
-            vocab_size
+        x = self.blocks(x)
+        x = self.final_norm(x)
+
+        logits = self.output(x)
+
+        loss = None
+
+        if targets is not None:
+            loss = F.cross_entropy(
+                logits.reshape(-1, 256),
+                targets.reshape(-1)
+            )
+
+        return logits, loss
+
+
+def get_batch(data):
+    starts = torch.randint(
+        0,
+        len(data) - BLOCK_SIZE - 1,
+        (BATCH_SIZE,)
+    )
+
+    x = torch.stack([
+        data[i:i + BLOCK_SIZE]
+        for i in starts
+    ])
+
+    y = torch.stack([
+        data[i + 1:i + BLOCK_SIZE + 1]
+        for i in starts
+    ])
+
+    return x.to(device), y.to(device)
+
+
+def export_model(model):
+    weights = {}
+
+    for name, tensor in model.state_dict().items():
+        weights[name] = (
+            tensor.detach()
+            .cpu()
+            .float()
+            .reshape(-1)
+            .tolist()
         )
 
-    def forward(self, inputs, hidden=None):
+    result = {
+        "format": "krypton-transformer-v2",
+        "vocab_size": 256,
+        "block_size": BLOCK_SIZE,
+        "d_model": D_MODEL,
+        "heads": HEADS,
+        "layers": LAYERS,
+        "weights": weights
+    }
 
-        embedded = self.embedding(inputs)
+    temporary = MODEL_PATH.with_suffix(".tmp")
 
-        result, hidden = self.rnn(
-            embedded,
-            hidden
-        )
+    with temporary.open("w", encoding="utf-8") as file:
+        json.dump(result, file, ensure_ascii=False)
 
-        logits = self.output(result)
-
-        return logits, hidden
+    temporary.replace(MODEL_PATH)
 
 
-model = KryptonRNN(
-    vocab_size,
-    HIDDEN_SIZE
-).to(device)
+def main():
+    if not DATA_PATH.exists():
+        raise FileNotFoundError("dataset.txt پیدا نشد.")
 
-optimizer = torch.optim.Adam(
-    model.parameters(),
-    lr=LEARNING_RATE
-)
+    text = DATA_PATH.read_text(encoding="utf-8").strip()
 
-loss_function = nn.CrossEntropyLoss()
+    if len(text) < 500:
+        raise ValueError("داده آموزشی کافی نیست.")
 
-# 4. Prepare sequences
+    raw = text.encode("utf-8")
+    data = torch.tensor(list(raw), dtype=torch.long)
 
-usable_length = (
-    (len(encoded) - 1) // SEQUENCE_LENGTH
-) * SEQUENCE_LENGTH
+    if len(data) <= BLOCK_SIZE + 1:
+        raise ValueError("طول داده برای آموزش کافی نیست.")
 
-if usable_length < SEQUENCE_LENGTH:
-    raise ValueError("Not enough training data.")
+    model = KryptonTransformer().to(device)
 
-inputs = encoded[:usable_length].reshape(
-    -1,
-    SEQUENCE_LENGTH
-)
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=LEARNING_RATE
+    )
 
-targets = encoded[1:usable_length + 1].reshape(
-    -1,
-    SEQUENCE_LENGTH
-)
+    print("Krypton AI 0.2.0")
+    print("Architecture: GPT-style Transformer")
+    print("Training from random initialization")
+    print("Training bytes:", len(data))
+    print("Parameters:", sum(p.numel() for p in model.parameters()))
 
-# 5. Training
+    model.train()
 
-print("\nStarting training...\n")
+    for step in range(STEPS):
+        x, y = get_batch(data)
 
-model.train()
+        _, loss = model(x, y)
 
-for epoch in range(EPOCHS):
-
-    total_loss = 0.0
-
-    order = torch.randperm(inputs.size(0))
-
-    for batch_index in order:
-
-        x = inputs[batch_index].unsqueeze(0)
-        y = targets[batch_index].unsqueeze(0)
-
-        optimizer.zero_grad()
-
-        predictions, _ = model(x)
-
-        loss = loss_function(
-            predictions.reshape(-1, vocab_size),
-            y.reshape(-1)
-        )
-
+        optimizer.zero_grad(set_to_none=True)
         loss.backward()
 
         torch.nn.utils.clip_grad_norm_(
@@ -167,81 +244,24 @@ for epoch in range(EPOCHS):
 
         optimizer.step()
 
-        total_loss += loss.item()
+        if (step + 1) % 100 == 0:
+            print(
+                f"Step {step + 1}/{STEPS} "
+                f"| Loss: {loss.item():.4f}"
+            )
 
-    average_loss = total_loss / inputs.size(0)
+    model.eval()
+    export_model(model)
 
-    if (epoch + 1) % 10 == 0:
-        print(
-            f"Epoch {epoch + 1}/{EPOCHS} "
-            f"- Loss: {average_loss:.4f}"
-        )
+    with MODEL_PATH.open("r", encoding="utf-8") as file:
+        check = json.load(file)
 
-# 6. Export JavaScript-compatible weights
+    if check.get("format") != "krypton-transformer-v2":
+        raise RuntimeError("اعتبارسنجی مدل ناموفق بود.")
 
-model.eval()
+    print("Model exported successfully.")
+    print("Model size:", MODEL_PATH.stat().st_size, "bytes")
 
-with torch.no_grad():
 
-    embedding = model.embedding.weight
-    recurrent = model.rnn.weight_hh_l0
-    input_weights = model.rnn.weight_ih_l0
-
-    recurrent_bias = model.rnn.bias_hh_l0
-    input_bias = model.rnn.bias_ih_l0
-
-    output_weights = model.output.weight
-    output_bias = model.output.bias
-
-    # Wx layout: [vocab_size, hidden_size]
-    # Do NOT transpose this matrix.
-
-    wx = embedding @ input_weights.T
-
-    # Wh layout expected by JavaScript:
-    # [hidden_size, hidden_size], transposed.
-
-    wh = recurrent.T
-
-    # Wy layout: [hidden_size, vocab_size]
-
-    wy = output_weights.T
-
-    result = {
-        "format": "krypton-rnn-v1",
-        "vocab": vocab,
-        "hidden_size": HIDDEN_SIZE,
-
-        "Wx": wx.reshape(-1).tolist(),
-        "Wh": wh.reshape(-1).tolist(),
-
-        "bh": (
-            input_bias + recurrent_bias
-        ).tolist(),
-
-        "Wy": wy.reshape(-1).tolist(),
-        "by": output_bias.tolist()
-    }
-
-    MODEL_PATH.write_text(
-        json.dumps(
-            result,
-            ensure_ascii=False,
-            separators=(",", ":")
-        ),
-        encoding="utf-8"
-    )
-import os
-
-if not os.path.exists("model.json"):
-    raise RuntimeError("model.json was not created")
-
-if os.path.getsize("model.json") == 0:
-    raise RuntimeError("model.json is empty")
-
-print("Krypton AI model generated successfully!")
-print("Model size:", os.path.getsize("model.json"), "bytes")
-print("\nTraining completed successfully.")
-print("Model:", MODEL_PATH)
-print("Vocabulary:", vocab_size)
-print("Hidden size:", HIDDEN_SIZE)
+if __name__ == "__main__":
+    main()
